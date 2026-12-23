@@ -1,12 +1,15 @@
-// Ruft die Seite in echtem Chrome auf und schreibt log.csv und README.md fort (neueste Einträge oben).
+// Ruft die Seiten in echtem Chrome auf und schreibt log.csv und README.md fort (neueste Einträge oben).
 import { chromium } from 'playwright-core';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const URL_ = process.env.TARGET_URL || 'https://vergabeverfahren.dataport.de/';
+// Zielseiten. expect (optional): Text, der auf der funktionierenden Seite stehen muss
+// (gegen Wartungs- oder Fehlerseiten mit Status 200)
+const TARGETS = process.env.TARGETS ? JSON.parse(process.env.TARGETS) : [
+  { name: 'vergabeverfahren.dataport.de', url: 'https://vergabeverfahren.dataport.de/' },
+  { name: 'fbhh-evergabe.web.hamburg.de', url: 'https://fbhh-evergabe.web.hamburg.de/evergabe.bieter/eva/supplierportal/dataport/subproject/d51ded2a-8278-458b-900b-1925349ff754/details' },
+];
 // Referenzseiten: belegen, dass die Internetverbindung auf unserer Seite funktioniert hat
 const REFS = (process.env.REF_URLS || 'https://www.google.de/ https://de.wikipedia.org/').split(' ');
-// Optional: Text, der auf der funktionierenden Seite stehen muss (gegen Wartungsseiten mit Status 200)
-const EXPECT = process.env.EXPECT_TEXT || '';
 const LOG = 'log.csv';
 const MAX_ATTEMPTS = 3; // 1 Versuch + 2 Retries
 const RETRY_MS = Number(process.env.RETRY_MS ?? 30000);
@@ -50,25 +53,35 @@ function prependLog(lines) {
   const old = existsSync(LOG) ? readFileSync(LOG, 'utf8').split('\n').slice(1).join('\n') : '';
   writeFileSync(LOG, `${HEADER}\n${lines.join('\n')}\n${old}`);
 }
-function updateReadme(n, result, t, refs) {
-  const cell = v => String(v).replace(/\s+/g, ' ').replace(/[|<>]/g, ' ');
-  const icon = r => (r === 'ERREICHBAR' ? '🟢' : r === 'NICHT_ERREICHBAR' ? '🔴' : '🟡');
-  const detail = r => cell(r.status ? `HTTP ${r.status}` : (r.error.match(/net::\w+/)?.[0] ?? (/Timeout/.test(r.error) ? 'Timeout' : r.error)));
+const icon = r => (r === 'ERREICHBAR' ? '🟢' : r === 'NICHT_ERREICHBAR' ? '🔴' : '🟡');
+const cell = v => String(v).replace(/\s+/g, ' ').replace(/[|<>]/g, ' ');
+const detail = r => cell(r.status ? `HTTP ${r.status}` : (r.error.match(/net::\w+/)?.[0] ?? (/Timeout/.test(r.error) ? 'Timeout' : r.error)));
+const latest = new Map(); // letzter Stand je Zielseite in dieser Runde
+
+function updateReadme(n, checks, refs) {
+  // Zeilen aus der Zeit mit nur einer Zielseite haben eine Spalte weniger: Seite ergänzen
   const old = existsSync(README)
-    ? readFileSync(README, 'utf8').split('\n').filter(l => /^\| \d{4}-/.test(l)) : [];
-  const row = `| ${berlin(t.start)} | ${n} | ${icon(result)} ${result} | ${detail(t)} | ${refs.map(r => `${icon(classify(r))} ${detail(r)}`).join(' | ')} |`;
+    ? readFileSync(README, 'utf8').split('\n').filter(l => /^\| \d{4}-/.test(l))
+      .map(l => l.replace(/^(\| [\d: -]+ \|) (\d+ \|)/, `$1 ${TARGETS[0].name} | $2`)) : [];
+  const refCells = refs.map(r => `${icon(classify(r))} ${detail(r)}`).join(' | ');
+  const rows = checks.map(c =>
+    `| ${berlin(c.r.start)} | ${c.target.name} | ${n} | ${icon(c.result)} ${c.result} | ${detail(c.r)} | ${refCells} |`);
   const names = REFS.map(u => new URL(u).hostname);
-  writeFileSync(README, `# ${icon(result)} ${result}
+  const status = TARGETS.map(t => {
+    const c = latest.get(t);
+    return `## ${icon(c.result)} ${t.name}: ${c.result}\n\n**Letzter Abruf:** ${berlin(c.r.start)} (Europe/Berlin), Versuch ${c.n}: ${detail(c.r)}\n\n<${t.url}>`;
+  });
+  writeFileSync(README, `# Erreichbarkeit
 
-**Letzter Abruf:** ${berlin(t.start)} (Europe/Berlin), Versuch ${n}: ${detail(t)}
+${status.join('\n\n')}
 
-**Seite:** ${URL_}
+## Verlauf
 
-Vollständiges Log: [log.csv](log.csv). Hier die letzten ${README_ROWS} Versuche, neueste zuerst.
+Vollständiges Log: [log.csv](log.csv). Hier die letzten ${README_ROWS} Einträge, neueste zuerst.
 
-| Zeit (Berlin) | Versuch | Ergebnis | Detail | ${names.join(' | ')} |
-|---|---|---|---|${names.map(() => '---|').join('')}
-${[row, ...old].slice(0, README_ROWS).join('\n')}
+| Zeit (Berlin) | Seite | Versuch | Ergebnis | Detail | ${names.join(' | ')} |
+|---|---|---|---|---|${names.map(() => '---|').join('')}
+${[...rows, ...old].slice(0, README_ROWS).join('\n')}
 `);
 }
 
@@ -84,24 +97,31 @@ function classify(r) {
   return [401, 403, 429].includes(r.status) ? 'ABGEWIESEN' : 'NICHT_ERREICHBAR';
 }
 
-for (let n = 1; n <= MAX_ATTEMPTS; n++) {
+let open = TARGETS; // Zielseiten, die noch nicht erreichbar waren
+for (let n = 1; n <= MAX_ATTEMPTS && open.length; n++) {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  // Ziel und Referenzen gleichzeitig, jeweils in einer frischen Browser-Sitzung
-  const [t, ...refs] = await Promise.all([
-    visit(URL_, `evidence/${stamp}-ziel.png`),
-    ...REFS.map((u, i) => visit(u, `evidence/${stamp}-referenz${i + 1}.png`)),
+  // Ziele und Referenzen gleichzeitig, jeweils in einer frischen Browser-Sitzung
+  const [hits, refs] = await Promise.all([
+    Promise.all(open.map(t => visit(t.url, `evidence/${stamp}-ziel${TARGETS.indexOf(t) + 1}.png`))),
+    Promise.all(REFS.map((u, i) => visit(u, `evidence/${stamp}-referenz${i + 1}.png`))),
   ]);
   const okCount = refs.filter(good).length;
-  const refsOk = `${okCount} von ${refs.length}`;
-  let result = classify(t);
-  if (result === 'ERREICHBAR' && EXPECT && !t.text.includes(EXPECT)) result = 'UNERWARTETER_INHALT';
-  // Ohne eine einzige erreichbare Referenz lag es womöglich an unserer Verbindung
-  if (result === 'NICHT_ERREICHBAR' && okCount === 0) result = 'UNKLAR_EIGENE_VERBINDUNG';
-  prependLog([csvLine('ZIEL', URL_, n, result, refsOk, t),
+  const checks = open.map((target, i) => {
+    const r = hits[i];
+    let result = classify(r);
+    if (result === 'ERREICHBAR' && target.expect && !r.text.includes(target.expect)) result = 'UNERWARTETER_INHALT';
+    // Ohne eine einzige erreichbare Referenz lag es womöglich an unserer Verbindung
+    if (result === 'NICHT_ERREICHBAR' && okCount === 0) result = 'UNKLAR_EIGENE_VERBINDUNG';
+    writeFileSync(`evidence/${stamp}-ziel${TARGETS.indexOf(target) + 1}.txt`, r.text || r.error);
+    latest.set(target, { result, r, n });
+    return { target, r, result };
+  });
+  prependLog([
+    ...checks.map(c => csvLine('ZIEL', c.target.url, n, c.result, `${okCount} von ${refs.length}`, c.r)),
     ...refs.map((r, i) => csvLine('REFERENZ', REFS[i], n, classify(r), '', r))]);
-  updateReadme(n, result, t, refs);
-  writeFileSync(`evidence/${stamp}-ziel.txt`, t.text || t.error);
-  if (result === 'ERREICHBAR') break;
-  if (n < MAX_ATTEMPTS) await new Promise(r => setTimeout(r, RETRY_MS));
+  updateReadme(n, checks, refs);
+  // Nur die nicht erreichbaren Seiten erneut versuchen
+  open = checks.filter(c => c.result !== 'ERREICHBAR').map(c => c.target);
+  if (open.length && n < MAX_ATTEMPTS) await new Promise(r => setTimeout(r, RETRY_MS));
 }
 await browser.close();
