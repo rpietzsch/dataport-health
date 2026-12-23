@@ -1,0 +1,41 @@
+name: Erreichbarkeit pruefen
+# GitHubs Cron ist für 5-Minuten-Takte zu unzuverlässig. Darum läuft ein Job ca. 5,5 h
+# und taktet selbst; der stündliche Cron stellt den Nachfolger in die Warteschlange.
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # aktueller Stand, nicht der beim Einreihen
+      - run: npm ci
+      - name: Alle 5 Minuten pruefen
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          end=$(( $(date +%s) + 330*60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            next=$(( ($(date +%s) / 300 + 1) * 300 ))
+            timeout 280 xvfb-run -a node check.mjs || echo "::warning::Pruefung abgebrochen"
+            git add log.csv README.md && git commit -qm "Abruf $(date -u +%FT%TZ)" || true
+            { git pull -q --rebase && git push -q; } || { git rebase --abort 2>/dev/null; echo "::warning::Push fehlgeschlagen, naechster Versuch in der naechsten Runde"; }
+            now=$(date +%s)
+            if [ "$now" -lt "$next" ]; then sleep $(( next - now )); fi
+          done
+      - name: Screenshots und Seitentexte sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90
