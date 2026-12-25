@@ -2,13 +2,13 @@
 
 ## 🔴 vergabeverfahren.dataport.de: NICHT_ERREICHBAR
 
-**Letzter Abruf:** 2026-12-25 18:41:37 (Europe/Berlin), Versuch 3: Timeout
+**Letzter Abruf:** 2026-12-25 18:44:55 (Europe/Berlin), Versuch 3: Timeout
 
 <https://vergabeverfahren.dataport.de/>
 
 ## 🔴 fbhh-evergabe.web.hamburg.de: NICHT_ERREICHBAR
 
-**Letzter Abruf:** 2026-12-25 18:41:37 (Europe/Berlin), Versuch 3: Timeout
+**Letzter Abruf:** 2026-12-25 18:44:55 (Europe/Berlin), Versuch 3: Timeout
 
 <https://fbhh-evergabe.web.hamburg.de/evergabe.bieter/eva/supplierportal/dataport/subproject/d51ded2a-8278-458b-900b-1925349ff754/details>
 
@@ -18,6 +18,12 @@ Vollständiges Log: [log.csv](log.csv). Hier die letzten 300 Einträge, neueste 
 
 | Zeit (Berlin) | Seite | Versuch | Ergebnis | Detail | www.google.de | de.wikipedia.org |
 |---|---|---|---|---|---|---|
+| 2026-12-25 18:44:55 | vergabeverfahren.dataport.de | 3 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
+| 2026-12-25 18:44:55 | fbhh-evergabe.web.hamburg.de | 3 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
+| 2026-12-25 18:43:40 | vergabeverfahren.dataport.de | 2 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
+| 2026-12-25 18:43:40 | fbhh-evergabe.web.hamburg.de | 2 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
+| 2026-12-25 18:42:25 | vergabeverfahren.dataport.de | 1 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
+| 2026-12-25 18:42:25 | fbhh-evergabe.web.hamburg.de | 1 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
 | 2026-12-25 18:41:37 | vergabeverfahren.dataport.de | 3 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
 | 2026-12-25 18:41:37 | fbhh-evergabe.web.hamburg.de | 3 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
 | 2026-12-25 18:40:22 | vergabeverfahren.dataport.de | 2 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
@@ -312,9 +318,3 @@ Vollständiges Log: [log.csv](log.csv). Hier die letzten 300 Einträge, neueste 
 | 2026-12-25 13:01:17 | fbhh-evergabe.web.hamburg.de | 2 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
 | 2026-12-25 13:00:01 | vergabeverfahren.dataport.de | 1 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
 | 2026-12-25 13:00:01 | fbhh-evergabe.web.hamburg.de | 1 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
-| 2026-12-25 12:57:32 | vergabeverfahren.dataport.de | 3 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
-| 2026-12-25 12:57:32 | fbhh-evergabe.web.hamburg.de | 3 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
-| 2026-12-25 12:56:16 | vergabeverfahren.dataport.de | 2 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
-| 2026-12-25 12:56:16 | fbhh-evergabe.web.hamburg.de | 2 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
-| 2026-12-25 12:55:01 | vergabeverfahren.dataport.de | 1 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
-| 2026-12-25 12:55:01 | fbhh-evergabe.web.hamburg.de | 1 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
