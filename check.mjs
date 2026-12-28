@@ -58,10 +58,42 @@ const cell = v => String(v).replace(/\s+/g, ' ').replace(/[|<>]/g, ' ');
 const detail = r => cell(r.status ? `HTTP ${r.status}` : (r.error.match(/net::\w+/)?.[0] ?? (/Timeout/.test(r.error) ? 'Timeout' : r.error)));
 const latest = new Map(); // letzter Stand je Zielseite in dieser Runde
 
+// Tagesübersicht aus dem gesamten Log: Je Tag und Seite zählt pro Runde nur der letzte Versuch
+function dailySummary() {
+  const total = '**Gesamt**';
+  const pages = [...TARGETS.map(t => ({ url: t.url, name: t.name })),
+    ...REFS.map(url => ({ url, name: `${new URL(url).hostname} (Referenz)` }))];
+  const days = new Map([[total, new Map()]]);
+  const newer = new Map(); // Versuchsnummer der nächstneueren Zeile je Seite
+  for (const l of readFileSync(LOG, 'utf8').split('\n').slice(1)) {
+    const [, zeit, , url, versuch, ergebnis] = l.slice(1).split('","');
+    if (!ergebnis) continue;
+    // Log ist neueste zuerst: Folgt auf diese Zeile ein Versuch 1, war sie die letzte ihrer Runde
+    const last = (newer.get(url) ?? '1') === '1';
+    newer.set(url, versuch);
+    if (!last) continue;
+    const day = zeit.slice(0, 10);
+    if (!days.has(day)) days.set(day, new Map());
+    for (const d of [total, day]) {
+      const c = days.get(d).get(url) ?? { '🟢': 0, '🔴': 0, '🟡': 0, n: 0 };
+      c[icon(ergebnis)]++;
+      c.n++;
+      days.get(d).set(url, c);
+    }
+  }
+  const share = c => (!c ? '–' : ['🟢', '🔴', '🟡'].filter(i => i !== '🟡' || c[i])
+    .map(i => `${i} ${(100 * c[i] / c.n).toFixed(1)} %`).join(' / '));
+  const rows = [...days].map(([d, m]) =>
+    `| ${d} | ${Math.max(0, ...[...m.values()].map(c => c.n))} | ${pages.map(p => share(m.get(p.url))).join(' | ')} |`);
+  return `| Tag (Berlin) | Abrufe | ${pages.map(p => p.name).join(' | ')} |
+|---|---|${pages.map(() => '---|').join('')}
+${rows.join('\n')}`;
+}
+
 function updateReadme(n, checks, refs) {
   // Zeilen aus der Zeit mit nur einer Zielseite haben eine Spalte weniger: Seite ergänzen
   const old = existsSync(README)
-    ? readFileSync(README, 'utf8').split('\n').filter(l => /^\| \d{4}-/.test(l))
+    ? readFileSync(README, 'utf8').split('\n').filter(l => /^\| \d{4}-\d\d-\d\d \d/.test(l))
       .map(l => l.replace(/^(\| [\d: -]+ \|) (\d+ \|)/, `$1 ${TARGETS[0].name} | $2`)) : [];
   const refCells = refs.map(r => `${icon(classify(r))} ${detail(r)}`).join(' | ');
   const rows = checks.map(c =>
@@ -72,6 +104,12 @@ function updateReadme(n, checks, refs) {
     return `## ${icon(c.result)} ${t.name}: ${c.result}\n\n**Letzter Abruf:** ${berlin(c.r.start)} (Europe/Berlin), Versuch ${c.n}: ${detail(c.r)}\n\n<${t.url}>`;
   });
   writeFileSync(README, `# Erreichbarkeit
+
+## Tagesübersicht
+
+Anteil erreichbar 🟢 / nicht erreichbar 🔴. Je Abruf (alle 5 Minuten) zählt der letzte Versuch.
+
+${dailySummary()}
 
 ${status.join('\n\n')}
 
