@@ -6,8 +6,8 @@ Anteil erreichbar 🟢 / nicht erreichbar 🔴. Je Abruf (alle 5 Minuten) zählt
 
 | Tag (Berlin) | Abrufe | vergabeverfahren.dataport.de | fbhh-evergabe.web.hamburg.de | www.google.de (Referenz) | de.wikipedia.org (Referenz) |
 |---|---|---|---|---|---|
-| **Gesamt** | 1323 | 🟢 0.0 % / 🔴 100.0 % | 🟢 0.0 % / 🔴 100.0 % | 🟢 100.0 % / 🔴 0.0 % | 🟢 100.0 % / 🔴 0.0 % |
-| 2026-12-28 | 150 | 🟢 0.0 % / 🔴 100.0 % | 🟢 0.0 % / 🔴 100.0 % | 🟢 100.0 % / 🔴 0.0 % | 🟢 100.0 % / 🔴 0.0 % |
+| **Gesamt** | 1324 | 🟢 0.0 % / 🔴 100.0 % | 🟢 0.0 % / 🔴 100.0 % | 🟢 100.0 % / 🔴 0.0 % | 🟢 100.0 % / 🔴 0.0 % |
+| 2026-12-28 | 151 | 🟢 0.0 % / 🔴 100.0 % | 🟢 0.0 % / 🔴 100.0 % | 🟢 100.0 % / 🔴 0.0 % | 🟢 100.0 % / 🔴 0.0 % |
 | 2026-12-27 | 288 | 🟢 0.0 % / 🔴 100.0 % | 🟢 0.0 % / 🔴 100.0 % | 🟢 100.0 % / 🔴 0.0 % | 🟢 100.0 % / 🔴 0.0 % |
 | 2026-12-26 | 284 | 🟢 0.0 % / 🔴 100.0 % | 🟢 0.0 % / 🔴 100.0 % | 🟢 100.0 % / 🔴 0.0 % | 🟢 100.0 % / 🔴 0.0 % |
 | 2026-12-25 | 269 | 🟢 0.0 % / 🔴 100.0 % | 🟢 0.0 % / 🔴 100.0 % | 🟢 100.0 % / 🔴 0.0 % | 🟢 100.0 % / 🔴 0.0 % |
@@ -16,13 +16,13 @@ Anteil erreichbar 🟢 / nicht erreichbar 🔴. Je Abruf (alle 5 Minuten) zählt
 
 ## 🔴 vergabeverfahren.dataport.de: NICHT_ERREICHBAR
 
-**Letzter Abruf:** 2026-12-28 12:27:32 (Europe/Berlin), Versuch 3: Timeout
+**Letzter Abruf:** 2026-12-28 12:32:32 (Europe/Berlin), Versuch 3: Timeout
 
 <https://vergabeverfahren.dataport.de/>
 
 ## 🔴 fbhh-evergabe.web.hamburg.de: NICHT_ERREICHBAR
 
-**Letzter Abruf:** 2026-12-28 12:27:32 (Europe/Berlin), Versuch 3: Timeout
+**Letzter Abruf:** 2026-12-28 12:32:32 (Europe/Berlin), Versuch 3: Timeout
 
 <https://fbhh-evergabe.web.hamburg.de/evergabe.bieter/eva/supplierportal/dataport/subproject/d51ded2a-8278-458b-900b-1925349ff754/details>
 
@@ -32,6 +32,12 @@ Vollständiges Log: [log.csv](log.csv). Hier die letzten 300 Einträge, neueste 
 
 | Zeit (Berlin) | Seite | Versuch | Ergebnis | Detail | www.google.de | de.wikipedia.org |
 |---|---|---|---|---|---|---|
+| 2026-12-28 12:32:32 | vergabeverfahren.dataport.de | 3 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
+| 2026-12-28 12:32:32 | fbhh-evergabe.web.hamburg.de | 3 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
+| 2026-12-28 12:31:16 | vergabeverfahren.dataport.de | 2 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
+| 2026-12-28 12:31:16 | fbhh-evergabe.web.hamburg.de | 2 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
+| 2026-12-28 12:30:01 | vergabeverfahren.dataport.de | 1 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
+| 2026-12-28 12:30:01 | fbhh-evergabe.web.hamburg.de | 1 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
 | 2026-12-28 12:27:32 | vergabeverfahren.dataport.de | 3 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
 | 2026-12-28 12:27:32 | fbhh-evergabe.web.hamburg.de | 3 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
 | 2026-12-28 12:26:16 | vergabeverfahren.dataport.de | 2 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
@@ -326,9 +332,3 @@ Vollständiges Log: [log.csv](log.csv). Hier die letzten 300 Einträge, neueste 
 | 2026-12-28 08:26:16 | fbhh-evergabe.web.hamburg.de | 2 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
 | 2026-12-28 08:25:01 | vergabeverfahren.dataport.de | 1 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
 | 2026-12-28 08:25:01 | fbhh-evergabe.web.hamburg.de | 1 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
-| 2026-12-28 08:22:53 | vergabeverfahren.dataport.de | 3 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
-| 2026-12-28 08:22:53 | fbhh-evergabe.web.hamburg.de | 3 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
-| 2026-12-28 08:21:37 | vergabeverfahren.dataport.de | 2 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
-| 2026-12-28 08:21:37 | fbhh-evergabe.web.hamburg.de | 2 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
-| 2026-12-28 08:20:22 | vergabeverfahren.dataport.de | 1 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
-| 2026-12-28 08:20:22 | fbhh-evergabe.web.hamburg.de | 1 | 🔴 NICHT_ERREICHBAR | Timeout | 🟢 HTTP 200 | 🟢 HTTP 200 |
