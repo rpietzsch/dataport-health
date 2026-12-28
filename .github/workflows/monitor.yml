@@ -1,12 +1,14 @@
 name: Erreichbarkeit pruefen
 # GitHubs Cron ist für 5-Minuten-Takte zu unzuverlässig. Darum läuft ein Job ca. 5,5 h
-# und taktet selbst; der stündliche Cron stellt den Nachfolger in die Warteschlange.
+# und taktet selbst; am Ende startet er seinen Nachfolger. Der stündliche Cron ist nur
+# Rückfallebene, falls ein Job abbricht (GitHub lässt viele Cron-Termine aus).
 on:
   schedule:
     - cron: '7 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write # Nachfolger starten
 concurrency:
   group: monitor
   cancel-in-progress: false
@@ -32,6 +34,11 @@ jobs:
             now=$(date +%s)
             if [ "$now" -lt "$next" ]; then sleep $(( next - now )); fi
           done
+      - name: Nachfolger starten
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run monitor.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
       - name: Screenshots und Seitentexte sichern
         if: always()
         uses: actions/upload-artifact@v4
